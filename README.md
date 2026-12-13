@@ -45,7 +45,7 @@
 1. 打开本仓库顶部 **Actions** 选项卡。
 2. 左侧选择 **Sync China 34-Province OSM Releases**。
 3. 点击右侧 **Run workflow**（留空即自动按当前 UTC 年月生成 `gis-data-china-YYYYMM` Release；也可手动指定年月）。
-4. 等待约 5 分钟，流水线将自动完成：
+4. 等待约 **12–15 分钟**（6 路均衡分片云端并行），流水线将自动完成：
    - 从 Geofabrik 逐省拉取全部 34 个最新 `.shp.zip`；
    - 校验 ZIP 完整性、18 图层齐全性、`.shx` 索引头与 `.prj` WGS-84 坐标系；
    - 计算 `SHA-256` 并上传至新的不可变 Release；

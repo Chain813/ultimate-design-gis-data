@@ -23,9 +23,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sync:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
+    outputs:
+      snapshot_month: ${{ steps.meta.outputs.snapshot_month }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,15 +38,98 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Sync 34 Chinese provinces from Geofabrik to GitHub Release
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          MONTH="${{ inputs.snapshot_month }}"
+          if [ -z "$MONTH" ]; then
+            MONTH=$(date -u +%Y-%m)
+          fi
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="gis-data-china-${MONTH//-/}"
+          fi
+          echo "snapshot_month=${MONTH}" >> "$GITHUB_OUTPUT"
+          echo "release_tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure GitHub Release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_REPO: ${{ github.repository }}
+        run: |
+          python3 scripts/sync_release.py \
+            --prepare \
+            --repo "${DATA_REPO}" \
+            --snapshot-month "${{ steps.meta.outputs.snapshot_month }}" \
+            --release-tag "${{ steps.meta.outputs.release_tag }}"
+
+  sync-shard:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Sync shard ${{ matrix.shard }} of 6
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_REPO: ${{ github.repository }}
         run: |
           python3 scripts/sync_release.py \
             --repo "${DATA_REPO}" \
-            --snapshot-month "${{ inputs.snapshot_month }}" \
-            --release-tag "${{ inputs.release_tag }}" \
+            --snapshot-month "${{ needs.prepare.outputs.snapshot_month }}" \
+            --release-tag "${{ needs.prepare.outputs.release_tag }}" \
+            --shard-index "${{ matrix.shard }}" \
+            --shard-count 6 \
+            --shard-out "shards/shard-${{ matrix.shard }}.json"
+
+      - name: Upload shard metadata artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shards/shard-${{ matrix.shard }}.json
+          retention-days: 1
+
+  finalize:
+    needs: [prepare, sync-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: shards
+          pattern: shard-*
+          merge-multiple: true
+
+      - name: Build catalog.json, SHA256SUMS.txt and update Release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATA_REPO: ${{ github.repository }}
+        run: |
+          python3 scripts/sync_release.py \
+            --repo "${DATA_REPO}" \
+            --snapshot-month "${{ needs.prepare.outputs.snapshot_month }}" \
+            --release-tag "${{ needs.prepare.outputs.release_tag }}" \
+            --finalize-dir "shards" \
             --out-dir "."
 
       - name: Commit updated catalog.json and SHA256SUMS.txt to main
@@ -54,8 +140,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No catalog changes to commit."
           else
-            MONTH=$(python3 -c 'import json; print(json.load(open("catalog.json"))["snapshot_month"])')
-            TAG=$(python3 -c 'import json; print(json.load(open("catalog.json"))["release_tag"])')
-            git commit -m "chore(catalog): sync 34 China OSM provinces (${MONTH}, ${TAG})"
+            git commit -m "chore(catalog): sync 34 China OSM provinces (${{ needs.prepare.outputs.snapshot_month }}, ${{ needs.prepare.outputs.release_tag }})"
             git push origin HEAD:main
           fi
