@@ -2,7 +2,7 @@
 
 [![Sync China 34-Province OSM Releases](https://github.com/Chain813/ultimate-design-gis-data/actions/workflows/sync-osm-china.yml/badge.svg)](https://github.com/Chain813/ultimate-design-gis-data/actions/workflows/sync-osm-china.yml)
 
-本仓库为 **UltimateDESIGN（城乡规划智能决策平台）** 的**独立开放 GIS 底图数据镜像仓库**，与主程序仓库 [`Chain813/urban-planning-system`](https://github.com/Chain813/urban-planning-system) 物理隔离，确保数据归档 Release 永远不会干扰客户端 45 秒热更新通道（`releases/latest`）。
+本仓库为 **UltimateDESIGN（城乡规划智能决策平台）** 的**独立开放 GIS 底图数据镜像仓库**，与主程序仓库 [`Chain813/ultimate-design`](https://github.com/Chain813/ultimate-design) 物理隔离，确保数据归档 Release 永远不会干扰客户端热更新通道（`releases/latest`）。
 
 ---
 
@@ -22,15 +22,21 @@
 
 ## ⚖️ 许可声明与合规说明
 
-1. **OpenStreetMap 路网与建筑底图**：
-   - 数据版权归属 **© OpenStreetMap contributors**，依据 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 协议分发。
-   - 本仓库仅保存 Geofabrik 官方分省 `.shp.zip` 原包（不做二次删改或拼接），并在 `catalog.json`、`SHA256SUMS.txt` 及客户端导出成果中保留来源署名。
+1. **OpenStreetMap 路网与建筑底图（ODbL 1.0 独立适用）**：
+   - 数据版权归属 **© OpenStreetMap contributors**，依据 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 与 [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/) 协议独立分发。
+   - **独立许可豁免（无附加限制）**：主程序仓库 [`Chain813/ultimate-design`](https://github.com/Chain813/ultimate-design) 采用的 `CC BY-NC 4.0` 非商业性条款**不适用于本仓库中的 OpenStreetMap 数据归档**（遵循 ODbL 第 4.7 条）。
+   - 本仓库仅保存 Geofabrik 官方分省 `.shp.zip` 原包（保留原始 `README`，不做二次删改或拼接）；再分发或公开展示衍生地图/截图时，须按 [OSM 署名指南](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) 保留 `© OpenStreetMap contributors` 署名，并在公开使用衍生数据库时履行相同方式共享义务。
    - 上游来源：[Geofabrik Download Server](https://download.geofabrik.de/asia/china.html) & [Taiwan](https://download.geofabrik.de/asia/taiwan.html)。
-2. **关于中国行政区划边界（不含于本公开 Release）**：
-   - 阿里云 DataV.GeoAtlas（高德 2021 基线，审图号 `GS(2020)4619`）仅限学习交流使用，**不在此公开 Release 中二次托管**，由 UltimateDESIGN 客户端在用户侧直连拉取并安全转换 WGS-84。
-   - 公开发表、出版或正式汇报请前往官方权威渠道下载标准地图并按规定送审：
-     - [国家地理信息公共服务平台（天地图）行政区划下载](https://cloudcenter.tianditu.gov.cn/administrativeDivision)（2024+ CGCS2000 带审图号）
+2. **中国《测绘法》与《地图管理条例》制图合规边界**：
+   - 本仓库 OSM 矢量数据（坐标系 `EPSG:4326 / WGS-84`）仅面向高校城乡规划课程设计、空间句法、局部城市肌理建模与学术分析，**不构成经审定的中国标准行政区划地图**。
+   - 凡用于**公开发表论文、正式出版物、公开竞赛展板、公网在线地图或正式对外汇报**，且画面涉及中国国界线、省界、港澳台地区或南海诸岛等标准地理要素的，**必须替换为国家主管部门审定并带审图号的标准底图**，并按《中华人民共和国测绘法》与《地图管理条例》规定履行送审手续：
      - [自然资源部标准地图服务系统](https://bzdt.ch.mnr.gov.cn/)
+     - [国家地理信息公共服务平台（天地图）行政区划下载](https://cloudcenter.tianditu.gov.cn/administrativeDivision)（2024+ CGCS2000 带审图号）
+3. **关于中国行政区划边界（不含于本公开 Release）**：
+   - 阿里云 DataV.GeoAtlas（高德 2021 基线，审图号 `GS(2020)4619`）仅限学习交流使用，**不在此公开 Release 中二次托管**，由 UltimateDESIGN 客户端在用户侧按需直连拉取并安全转换 WGS-84。
+4. **GitHub Releases 归档合理使用与上游优先原则**：
+   - UltimateDESIGN 客户端默认遵循 **Geofabrik 官方源优先** 策略；本仓库 GitHub Releases 仅作为校园网访问波动时的低频学术回退镜像与版本复现归档（每年定期同步两次，配合 `SHA256SUMS.txt` 供实验可复现校验）。
+   - 请勿将本仓库 Release 链接用作商业 CDN 热链、第三方镜像站上游或高频批量自动化抓取源；常态化/大规模批量获取请直接访问 [Geofabrik Download Server](https://download.geofabrik.de/asia/china.html) 并遵守其服务条款。
 
 ---
 

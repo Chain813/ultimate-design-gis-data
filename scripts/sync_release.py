@@ -220,7 +220,8 @@ def _ensure_release_exists(repo: str, tag: str, snapshot_month: str) -> None:
         f"UltimateDESIGN 独立 GIS 数据快照（{snapshot_month}）。\n\n"
         f"- 覆盖：中国全部 34 个省级行政区（31 内地 + 港澳台），Geofabrik 原样未修改 Shapefile 压缩包。\n"
         f"- 坐标系：`EPSG:4326`（WGS-84）。\n"
-        f"- 署名与许可：{OSM_ATTRIBUTION}\n\n"
+        f"- 署名与许可：{OSM_ATTRIBUTION}（独立遵循 ODbL 1.0 / DbCL 1.0，不受主程序 CC BY-NC 4.0 约束）。\n"
+        f"- 合理使用：客户端默认优先 Geofabrik 官方源，本 Release 仅作低频教学回退与实验复现归档，禁止商业 CDN 热链或高频抓取。\n\n"
         f"*(正在并行同步 34 省资产清单…)*"
     )
     _run(["gh", "release", "create", tag, "--repo", repo, "--title", title, "--notes", notes])
@@ -356,10 +357,11 @@ def _finalize_catalog(
                 f"- **总归档体积**：{total_gb:.2f} GB（全部通过 ZIP 完整度、18 图层齐全、`.shx` 索引头与 `.prj` WGS-84 校验）",
                 f"- **上游快照日期范围**：`{catalog['snapshot_date_min']}` ~ `{catalog['snapshot_date_max']}`",
                 "- **数据坐标系**：`EPSG:4326`（WGS-84）",
-                f"- **许可与署名**：{OSM_ATTRIBUTION}（Geofabrik 原样未修改压缩包）",
+                f"- **许可与署名**：{OSM_ATTRIBUTION}（Geofabrik 原样未修改压缩包；独立适用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) / DbCL 1.0，**不受主程序 `CC BY-NC 4.0` 约束**；公开制图请按 [OSM 署名指南](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) 署名）",
+                "- **合理使用**：客户端默认优先 Geofabrik 官方源，本 Release 仅作校园网低频教学回退与可复现研究归档，禁止用作商业 CDN 热链或高频批量爬虫源",
                 "- **校验清单**：见附件 `SHA256SUMS.txt` 与 `catalog.json`",
                 "",
-                "> 注：行政区划标准边界不在此公开 Release 中二次托管，请在 UltimateDESIGN 客户端内直连拉取教学基线，或前往[天地图官网](https://cloudcenter.tianditu.gov.cn/administrativeDivision) / [自然资源部标准地图服务](https://bzdt.ch.mnr.gov.cn/)下载最新标准底图。",
+                "> **《测绘法》与《地图管理条例》合规提示**：OSM（WGS-84）矢量仅用于高校教学研究、空间句法与局部城市肌理分析，不构成经审定的中国标准行政区划地图。公开发表论文、出版物、公开竞赛展板或公网地图若涉及中国国界、省界、港澳台及南海诸岛，必须替换为经审定带审图号的标准底图（[自然资源部标准地图服务](https://bzdt.ch.mnr.gov.cn/) / [天地图行政区划下载](https://cloudcenter.tianditu.gov.cn/administrativeDivision)）并按规定送审；行政区划标准边界不在此公开 Release 中二次托管。",
                 "",
                 "| 行政区代码 | 省级名称 | 资产文件名 | 大小 | 上游快照日期 | SHA-256 前缀 |",
                 "|---|---|---|---|---|---|",
